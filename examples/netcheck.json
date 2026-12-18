@@ -1,0 +1,10 @@
+{
+  "UDP": true,
+  "IPv6": false,
+  "GlobalV4": "192.0.2.4:12345",
+  "PreferredDERP": 7,
+  "RegionLatency": {
+    "7": 19000000,
+    "8": 27000000
+  }
+}
