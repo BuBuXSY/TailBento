@@ -1,0 +1,5 @@
+{
+  "UDP": true,
+  "PreferredDERP": 8,
+  "RegionLatency": {"8": 25000000, "9": 31000000}
+}
