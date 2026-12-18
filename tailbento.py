@@ -102,6 +102,68 @@ def netcheck(data):
             "probe_to_derp_only": True, "regions": results}
 
 
+def stable_peers(data):
+    """Use Node.ID only within a same-local-node comparison; never export it."""
+    validated = status(data)
+    self_data = data.get("Self")
+    if not isinstance(self_data, dict) or not endpoint(self_data.get("ID")):
+        raise ValueError("comparison needs Self.ID in each same-client capture")
+    output = {}
+    missing = 0
+    for peer in (data.get("Peer") or {}).values():
+        peer_id = peer.get("ID")
+        if not endpoint(peer_id):
+            missing += 1
+            continue
+        if peer_id in output:
+            raise ValueError("duplicate stable peer ID in status capture")
+        output[peer_id] = route(peer, validated["backend_state"] == "Running")
+    return self_data["ID"], output, missing
+
+
+def compare_status(before, after):
+    client_before, peers_before, missing_before = stable_peers(before)
+    client_after, peers_after, missing_after = stable_peers(after)
+    if client_before != client_after:
+        raise ValueError("status captures are from different local nodes")
+    common = set(peers_before) & set(peers_after)
+    transitions = {}
+    for peer_id in common:
+        pair = (peers_before[peer_id], peers_after[peer_id])
+        transitions[pair] = transitions.get(pair, 0) + 1
+    return {
+        "schema_version": 1, "source": "tailscale status comparison",
+        "matched_peers": len(common),
+        "baseline_only": len(peers_before.keys() - peers_after.keys()),
+        "current_only": len(peers_after.keys() - peers_before.keys()),
+        "without_stable_id_baseline": missing_before,
+        "without_stable_id_current": missing_after,
+        "path_transitions": [
+            {"baseline": a, "current": b, "peers": count}
+            for (a, b), count in sorted(transitions.items())
+        ],
+    }
+
+
+def compare_netcheck(before, after):
+    b, a = netcheck(before), netcheck(after)
+    b_regions = {r["region_id"]: r["probe_ms"] for r in b["regions"]}
+    a_regions = {r["region_id"]: r["probe_ms"] for r in a["regions"]}
+    rows = []
+    for region in sorted(b_regions.keys() | a_regions.keys()):
+        x, y = b_regions.get(region), a_regions.get(region)
+        rows.append({"region_id": region, "baseline_ms": x, "current_ms": y,
+                     "delta_ms": round(y - x, 6) if x is not None and y is not None else None})
+    return {
+        "schema_version": 1, "source": "tailscale netcheck comparison",
+        "probe_to_derp_only": True, "same_derp_region_map_required": True,
+        "udp": {"baseline": b["udp"], "current": a["udp"]},
+        "preferred_derp_region_id": {"baseline": b["preferred_derp_region_id"],
+                                    "current": a["preferred_derp_region_id"]},
+        "regions": rows,
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
@@ -111,9 +173,16 @@ def main(argv=None):
     ):
         sub = subs.add_parser(name, help=help_text)
         sub.add_argument("--input", metavar="FILE", help="read capture offline; does not call Tailscale")
+    compare = subs.add_parser("compare", help="compare two local captures without emitting identities")
+    compare.add_argument("kind", choices=("status", "netcheck"))
+    compare.add_argument("baseline")
+    compare.add_argument("current")
     args = parser.parse_args(argv)
     try:
-        if args.action == "status":
+        if args.action == "compare":
+            calculate = compare_status if args.kind == "status" else compare_netcheck
+            output = calculate(read(args.baseline, []), read(args.current, []))
+        elif args.action == "status":
             output = status(read(args.input, ["status", "--json"]))
         else:
             output = netcheck(read(args.input, ["netcheck", "--format=json"]))

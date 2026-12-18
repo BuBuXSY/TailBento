@@ -1,0 +1,46 @@
+{
+  "BackendState": "Running",
+  "AuthURL": "https://example.test/session-redact",
+  "Peer": {
+    "nodekey:example2": {
+      "Active": true,
+      "Online": true,
+      "HostName": "hidden-two",
+      "Relay": "tok",
+      "ID": "example-stable-2"
+    },
+    "nodekey:example3": {
+      "Active": true,
+      "Online": true,
+      "PeerRelay": "192.0.2.2:41641:vni:0",
+      "Relay": "sin",
+      "ID": "example-stable-3"
+    },
+    "nodekey:example5": {
+      "Active": true,
+      "Online": false,
+      "CurAddr": "192.0.2.3:41641",
+      "ID": "example-stable-5"
+    },
+    "nodekey:example6": {
+      "Active": true,
+      "Online": true,
+      "ID": "example-stable-6"
+    },
+    "nodekey:examplev2": {
+      "Active": true,
+      "Online": true,
+      "HostName": "hidden-one",
+      "CurAddr": "",
+      "Relay": "tok",
+      "ID": "example-stable-1"
+    },
+    "nodekey:example7": {
+      "ID": "example-stable-7",
+      "Active": true
+    }
+  },
+  "Self": {
+    "ID": "example-local"
+  }
+}

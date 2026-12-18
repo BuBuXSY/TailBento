@@ -7,33 +7,42 @@
       "Online": true,
       "HostName": "hidden-one",
       "CurAddr": "192.0.2.1:41641",
-      "Relay": "tok"
+      "Relay": "tok",
+      "ID": "example-stable-1"
     },
     "nodekey:example2": {
       "Active": true,
       "Online": true,
       "HostName": "hidden-two",
-      "Relay": "tok"
+      "Relay": "tok",
+      "ID": "example-stable-2"
     },
     "nodekey:example3": {
       "Active": true,
       "Online": true,
       "PeerRelay": "192.0.2.2:41641:vni:0",
-      "Relay": "sin"
+      "Relay": "sin",
+      "ID": "example-stable-3"
     },
     "nodekey:example4": {
       "Active": false,
       "Online": true,
-      "Relay": "sin"
+      "Relay": "sin",
+      "ID": "example-stable-4"
     },
     "nodekey:example5": {
       "Active": true,
       "Online": false,
-      "CurAddr": "192.0.2.3:41641"
+      "CurAddr": "192.0.2.3:41641",
+      "ID": "example-stable-5"
     },
     "nodekey:example6": {
       "Active": true,
-      "Online": true
+      "Online": true,
+      "ID": "example-stable-6"
     }
+  },
+  "Self": {
+    "ID": "example-local"
   }
 }
